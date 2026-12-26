@@ -1,5 +1,5 @@
 {
-  "itemGroup.tfcreborn": "Example Mod Tab",
-  "block.tfcreborn.example_block": "Example Block",
-  "item.tfcreborn.example_item": "Example Item"
+  "item.tfcreborn.ceramic.unfired_ceramic_insulator": "Unfired Ceramic Insulator",
+  "item.tfcreborn.ceramic.ceramic_insulator": "Ceramic Insulator",
+  "item.tfcreborn.glass_insulator": "Glass Insulator"
 }
