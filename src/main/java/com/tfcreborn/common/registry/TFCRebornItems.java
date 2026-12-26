@@ -14,4 +14,7 @@ public class TFCRebornItems
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CERAMIC_INSULATOR = ITEMS.register("ceramic/ceramic_insulator", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> GLASS_INSULATOR = ITEMS.register("glass_insulator", () -> new Item(new Item.Properties()));
+
+    public static final RegistryObject<Item> MOLD_BRICK = ITEMS.register("mold_brick", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> MOLD_PIPE_FRAME = ITEMS.register("mold_pipe_frame", () -> new Item(new Item.Properties()));
 }
