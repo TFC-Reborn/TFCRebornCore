@@ -34,6 +34,11 @@ public class TFCRebornMixinPlugin implements IMixinConfigPlugin
             return Mods.IMMERSIVE_ENGINEERING.isLoaded() && Mods.RAILCRAFT_REBORN.isLoaded();
         }
 
+        if (mixinClassName.endsWith("ItemScytheMixin") || mixinClassName.endsWith("ItemBoneNeedleMixin"))
+        {
+            return Mods.NECROMANCY.isLoaded();
+        }
+
         return true;
     }
 

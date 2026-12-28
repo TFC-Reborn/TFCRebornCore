@@ -4,8 +4,15 @@ import net.minecraftforge.fml.loading.FMLLoader;
 
 public enum Mods
 {
+    // spotless:off
 
-    BOTANIA("botania"), IMMERSIVE_ENGINEERING("immersiveengineering"), RAILCRAFT_REBORN("railcraft");
+    BOTANIA("botania"),
+    IMMERSIVE_ENGINEERING("immersiveengineering"),
+    RAILCRAFT_REBORN("railcraft"),
+    NECROMANCY("necromancy")
+
+    ;
+    // spotless:on
 
     private final String modId;
 

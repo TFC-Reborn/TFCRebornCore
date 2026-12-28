@@ -22,13 +22,21 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(NaturalSpawner.class)
+@Mixin(
+    NaturalSpawner.class
+)
 public abstract class NaturalSpawnerMixin
 {
     @Unique
     private static final ThreadLocal<Boolean> tfcreborn$surfacePass = ThreadLocal.withInitial(() -> false);
 
-    @Redirect(method = "createState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getClassification(Z)Lnet/minecraft/world/entity/MobCategory;"))
+    @Redirect(
+            method = "createState",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/Entity;getClassification(Z)Lnet/minecraft/world/entity/MobCategory;"
+            )
+    )
     private static MobCategory tfcreborn$excludeSurfaceMonsters(Entity entity, boolean forSpawnCount)
     {
         if (SurfaceMonsterSpawnHandler.isSurfaceMonster(entity.getType()))
@@ -39,7 +47,13 @@ public abstract class NaturalSpawnerMixin
         return entity.getClassification(forSpawnCount);
     }
 
-    @Inject(method = "mobsAt", at = @At("RETURN"), cancellable = true)
+    @Inject(
+            method = "mobsAt",
+            at = @At(
+                "RETURN"
+            ),
+            cancellable = true
+    )
     private static void tfcreborn$filterSurfaceMonsters(ServerLevel level, StructureManager structureManager, ChunkGenerator generator, MobCategory category,
             BlockPos pos, Holder<Biome> biome, CallbackInfoReturnable<WeightedRandomList<MobSpawnSettings.SpawnerData>> cir)
     {
@@ -56,7 +70,12 @@ public abstract class NaturalSpawnerMixin
         cir.setReturnValue(WeightedRandomList.create(entries));
     }
 
-    @Inject(method = "spawnForChunk", at = @At("TAIL"))
+    @Inject(
+            method = "spawnForChunk",
+            at = @At(
+                "TAIL"
+            )
+    )
     private static void tfcreborn$spawnSurfaceMonsters(ServerLevel level, LevelChunk chunk, NaturalSpawner.SpawnState spawnState, boolean spawnFriendlies,
             boolean spawnMonsters, boolean forcedDespawn, CallbackInfo ci)
     {

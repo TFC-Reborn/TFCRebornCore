@@ -11,6 +11,8 @@
     "common.immersiveengineering.CokeOvenRecipeCategoryMixin",
     "common.minecraft.NaturalSpawnerMixin",
     "common.minecraft.PotionBrewingAccessor",
+    "common.necromancy.ItemBoneNeedleMixin",
+    "common.necromancy.ItemScytheMixin",
     "common.terrafirmacraft.TFCIngotPileSound",
     "common.terrafirmacraft.TFCIngotPlaceSound",
     "common.terrafirmacraft.TFCLeaveDecayLoot"

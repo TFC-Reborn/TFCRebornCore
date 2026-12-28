@@ -14,11 +14,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vazkii.botania.common.block.flower.generating.EndoflameBlockEntity;
 
-@Mixin(EndoflameBlockEntity.class)
+@Mixin(
+    EndoflameBlockEntity.class
+)
 public abstract class EndoFrameBlockEntityTFC
 {
 
-    @Shadow(remap = false)
+    @Shadow(
+            remap = false
+    )
     private int burnTime;
 
     @Unique
@@ -27,7 +31,14 @@ public abstract class EndoFrameBlockEntityTFC
     @Unique
     private float tfcReborn$fuelTemperature;
 
-    @Inject(method = "getBurnTime", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(
+            method = "getBurnTime",
+            at = @At(
+                "HEAD"
+            ),
+            cancellable = true,
+            remap = false
+    )
     private void tfcReborn$getBurnTime(ItemStack stack, CallbackInfoReturnable<Integer> cir)
     {
         Fuel fuel = Fuel.get(stack);
@@ -44,13 +55,30 @@ public abstract class EndoFrameBlockEntityTFC
         }
     }
 
-    @Redirect(method = "tickFlower", at = @At(value = "FIELD", target = "Lvazkii/botania/common/block/flower/generating/EndoflameBlockEntity;burnTime:I", opcode = 181, ordinal = 1), remap = false)
+    @Redirect(
+            method = "tickFlower",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lvazkii/botania/common/block/flower/generating/EndoflameBlockEntity;burnTime:I",
+                    opcode = 181,
+                    ordinal = 1
+            ),
+            remap = false
+    )
     private void tfcReborn$setBurnTime(EndoflameBlockEntity instance, int value)
     {
         this.burnTime = tfcReborn$fuelDuration;
     }
 
-    @ModifyArg(method = "tickFlower", at = @At(value = "INVOKE", target = "Lvazkii/botania/common/block/flower/generating/EndoflameBlockEntity;addMana(I)V"), index = 0, remap = false)
+    @ModifyArg(
+            method = "tickFlower",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lvazkii/botania/common/block/flower/generating/EndoflameBlockEntity;addMana(I)V"
+            ),
+            index = 0,
+            remap = false
+    )
     private int tfcReborn$modifyMana(int original)
     {
         if (tfcReborn$fuelTemperature < 1000)
@@ -63,13 +91,25 @@ public abstract class EndoFrameBlockEntityTFC
         return 5;
     }
 
-    @Inject(method = "writeToPacketNBT", at = @At("TAIL"), remap = false)
+    @Inject(
+            method = "writeToPacketNBT",
+            at = @At(
+                "TAIL"
+            ),
+            remap = false
+    )
     private void tfcReborn$writeFuelData(CompoundTag tag, CallbackInfo ci)
     {
         tag.putFloat("tfcRebornFuelTemperature", tfcReborn$fuelTemperature);
     }
 
-    @Inject(method = "readFromPacketNBT", at = @At("TAIL"), remap = false)
+    @Inject(
+            method = "readFromPacketNBT",
+            at = @At(
+                "TAIL"
+            ),
+            remap = false
+    )
     private void tfcReborn$readFuelData(CompoundTag tag, CallbackInfo ci)
     {
         tfcReborn$fuelTemperature = tag.getFloat("tfcRebornFuelTemperature");

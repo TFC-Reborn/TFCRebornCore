@@ -8,11 +8,22 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(value = CokeOvenRecipeCategory.class, remap = false)
+@Mixin(
+        value = CokeOvenRecipeCategory.class,
+        remap = false
+)
 public abstract class CokeOvenRecipeCategoryMixin
 {
 
-    @ModifyArg(method = "setRecipe", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidStack;<init>(Lnet/minecraft/world/level/material/Fluid;I)V", remap = false), index = 0)
+    @ModifyArg(
+            method = "setRecipe",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraftforge/fluids/FluidStack;<init>(Lnet/minecraft/world/level/material/Fluid;I)V",
+                    remap = false
+            ),
+            index = 0
+    )
     private Fluid tfcreborn$replaceCreosote(Fluid original)
     {
         return ForgeRegistries.FLUIDS.getValue(new ResourceLocation("railcraft", "creosote"));
