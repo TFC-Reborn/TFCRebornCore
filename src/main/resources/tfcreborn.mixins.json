@@ -15,6 +15,7 @@
     "common.necromancy.ItemScytheMixin",
     "common.railcraft.MultiblockBlockMixin",
     "common.railcraft.RailcraftBlocksMixin",
+    "common.railcraft.SpeedControllerMixin",
     "common.railcraft.TankGaugeBlockMixin",
     "common.terrafirmacraft.TFCIngotPileSound",
     "common.terrafirmacraft.TFCIngotPlaceSound",
