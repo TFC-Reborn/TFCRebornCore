@@ -39,6 +39,12 @@ public class TFCRebornMixinPlugin implements IMixinConfigPlugin
             return Mods.NECROMANCY.isLoaded();
         }
 
+        if (mixinClassName.endsWith("RailcraftBlocksMixin") || mixinClassName.endsWith("TankGaugeBlockMixin")
+                || mixinClassName.endsWith("MultiblockBlockMixin"))
+        {
+            return Mods.RAILCRAFT_REBORN.isLoaded();
+        }
+
         return true;
     }
 

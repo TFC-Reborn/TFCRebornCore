@@ -186,6 +186,9 @@ dependencies {
     // Necromancy
     compileOnly(fg.deobf("curse.maven:necromancy-1775531:${necromancy_version}"))
 
+    // Railcraft
+    compileOnly(fg.deobf("curse.maven:railcraft-901491:${railcraft_version}"))
+
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html

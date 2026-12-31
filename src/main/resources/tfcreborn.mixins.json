@@ -13,6 +13,9 @@
     "common.minecraft.PotionBrewingAccessor",
     "common.necromancy.ItemBoneNeedleMixin",
     "common.necromancy.ItemScytheMixin",
+    "common.railcraft.MultiblockBlockMixin",
+    "common.railcraft.RailcraftBlocksMixin",
+    "common.railcraft.TankGaugeBlockMixin",
     "common.terrafirmacraft.TFCIngotPileSound",
     "common.terrafirmacraft.TFCIngotPlaceSound",
     "common.terrafirmacraft.TFCLeaveDecayLoot"
