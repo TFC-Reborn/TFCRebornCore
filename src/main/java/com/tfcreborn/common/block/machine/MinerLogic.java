@@ -29,6 +29,7 @@ public class MinerLogic
     private boolean outputBlocked;
     private boolean pipeBlocked;
     private boolean retracting;
+    private int pipeProgress;
     private int retractionDepth;
     private int retractionProgress;
     private int lastClearedY = Integer.MAX_VALUE;
@@ -157,6 +158,7 @@ public class MinerLogic
 
         if (state.isAir())
         {
+            pipeProgress = 0;
             return true;
         }
 
@@ -180,11 +182,23 @@ public class MinerLogic
             return false;
         }
 
+        if (pipeProgress < speed)
+        {
+            pipeProgress++;
+        }
+
+        if (pipeProgress < speed)
+        {
+            return false;
+        }
+
         if (!mineBlock(level, machinePos, pipePos, state))
         {
             outputBlocked = true;
             return false;
         }
+
+        pipeProgress = 0;
 
         outputBlocked = false;
 
@@ -359,6 +373,7 @@ public class MinerLogic
         tag.putInt("LastClearedY", lastClearedY);
         tag.putBoolean("Retracting", retracting);
         tag.putInt("RetractionDepth", retractionDepth);
+        tag.putInt("PipeProgress", pipeProgress);
 
         return tag;
     }
@@ -379,5 +394,6 @@ public class MinerLogic
         lastClearedY = tag.contains("LastClearedY") ? tag.getInt("LastClearedY") : Integer.MAX_VALUE;
         retracting = tag.getBoolean("Retracting");
         retractionDepth = tag.getInt("RetractionDepth");
+        pipeProgress = tag.getInt("PipeProgress");
     }
 }
