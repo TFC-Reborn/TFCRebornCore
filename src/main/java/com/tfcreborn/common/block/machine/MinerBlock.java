@@ -1,0 +1,66 @@
+package com.tfcreborn.common.block.machine;
+
+import com.tfcreborn.common.registry.TFCRebornBlockEntities;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+public class MinerBlock extends BaseEntityBlock
+{
+    private final int radius;
+    private final int speed;
+    private final Supplier<ItemStack> miningTool;
+
+    public MinerBlock(BlockBehaviour.Properties properties, int radius, int speed, Supplier<ItemStack> tool)
+    {
+        super(properties);
+
+        this.radius = radius;
+        this.speed = speed;
+        this.miningTool = tool;
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state)
+    {
+        return RenderShape.MODEL;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
+        return new MinerBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type)
+    {
+        return level.isClientSide ? null : createTickerHelper(type, TFCRebornBlockEntities.MINER.get(), MinerBlockEntity::serverTick);
+    }
+
+    public int getRadius()
+    {
+        return radius;
+    }
+
+    public int getSpeed()
+    {
+        return speed;
+    }
+
+    public ItemStack getMiningTool()
+    {
+        return miningTool.get().copy();
+    }
+}

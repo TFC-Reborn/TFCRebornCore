@@ -2,6 +2,8 @@ package com.tfcreborn;
 
 import com.mojang.logging.LogUtils;
 import com.tfcreborn.common.registry.PotionManifest;
+import com.tfcreborn.common.registry.TFCRebornBlockEntities;
+import com.tfcreborn.common.registry.TFCRebornBlocks;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
@@ -26,5 +28,9 @@ public class TFCRebornCore
         modEventBus.addListener((FMLLoadCompleteEvent event) -> {
             event.enqueueWork(PotionManifest::generate);
         });
+
+        TFCRebornBlocks.ITEMS.register(modEventBus);
+        TFCRebornBlocks.BLOCKS.register(modEventBus);
+        TFCRebornBlockEntities.BLOCK_ENTITIES.register(modEventBus);
     }
 }
