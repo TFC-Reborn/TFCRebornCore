@@ -35,20 +35,7 @@ public class MinerBlockEntity extends BlockEntity
         }
 
         blockEntity.minerLogic.tick(serverLevel, pos);
-
-        if (serverLevel.getGameTime() % 20 == 0)
-        {
-            if (blockEntity.minerLogic.isFinished())
-            {
-                System.out.println("Miner finished at " + pos);
-            } else if (blockEntity.minerLogic.isOutputBlocked())
-            {
-                System.out.println("Miner output blocked at " + pos);
-            } else
-            {
-                System.out.println("Miner is running at " + pos);
-            }
-        }
+        blockEntity.setChanged();
     }
 
     @Override

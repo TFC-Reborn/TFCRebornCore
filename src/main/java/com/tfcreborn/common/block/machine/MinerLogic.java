@@ -144,7 +144,7 @@ public class MinerLogic
             return false;
         }
 
-        if (level.getBlockState(outputPos).isAir())
+        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
         {
             return true;
         }
@@ -183,7 +183,7 @@ public class MinerLogic
 
     private boolean canAcceptDrops(ServerLevel level, BlockPos outputPos, List<ItemStack> drops)
     {
-        if (level.getBlockState(outputPos).isAir())
+        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
         {
             return true;
         }
@@ -263,7 +263,7 @@ public class MinerLogic
 
     private void outputDrops(ServerLevel level, BlockPos outputPos, List<ItemStack> drops)
     {
-        if (level.getBlockState(outputPos).isAir())
+        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
         {
             for (ItemStack drop : drops)
             {

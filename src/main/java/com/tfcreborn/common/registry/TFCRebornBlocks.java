@@ -21,7 +21,7 @@ public class TFCRebornBlocks
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
     public static final RegistryObject<Block> MINER = BLOCKS.register("miner",
-            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 8, 20,
+            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 8, 1,
                     () -> TFCItems.METAL_ITEMS.get(Metal.Default.COPPER).get(Metal.ItemType.PICKAXE).get().getDefaultInstance()));
 
     public static final RegistryObject<Item> MINER_ITEM = ITEMS.register("miner", () -> new BlockItem(MINER.get(), new Item.Properties()));
