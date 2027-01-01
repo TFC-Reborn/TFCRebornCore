@@ -115,6 +115,11 @@ public class MinerLogic
 
             BlockState state = level.getBlockState(currentPos);
 
+            if (state.is(Tags.Blocks.ORES) && canMineBlock(state))
+            {
+                break;
+            }
+
             advancePosition(machinePos);
             scanned++;
         }
@@ -340,6 +345,11 @@ public class MinerLogic
     public boolean isFinished()
     {
         return finished;
+    }
+
+    public BlockPos getCurrentPos()
+    {
+        return currentPos;
     }
 
     public CompoundTag save()

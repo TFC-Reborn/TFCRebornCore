@@ -16,17 +16,22 @@ import org.jetbrains.annotations.Nullable;
 
 public class MinerBlock extends BaseEntityBlock
 {
+    private final MinerPowerType powerType;
+    private final int powerConsumption;
+
     private final int radius;
     private final int speed;
     private final Supplier<ItemStack> miningTool;
 
-    public MinerBlock(BlockBehaviour.Properties properties, int radius, int speed, Supplier<ItemStack> tool)
+    public MinerBlock(BlockBehaviour.Properties properties, int radius, int speed, Supplier<ItemStack> tool, MinerPowerType powerType, int powerConsumption)
     {
         super(properties);
 
         this.radius = radius;
         this.speed = speed;
         this.miningTool = tool;
+        this.powerType = powerType;
+        this.powerConsumption = powerConsumption;
     }
 
     @Override
@@ -62,5 +67,15 @@ public class MinerBlock extends BaseEntityBlock
     public ItemStack getMiningTool()
     {
         return miningTool.get().copy();
+    }
+
+    public MinerPowerType getPowerType()
+    {
+        return powerType;
+    }
+
+    public int getPowerConsumption()
+    {
+        return powerConsumption;
     }
 }

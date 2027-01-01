@@ -3,6 +3,7 @@ package com.tfcreborn.common.registry;
 import static com.tfcreborn.TFCRebornCore.MOD_ID;
 
 import com.tfcreborn.common.block.machine.MinerBlock;
+import com.tfcreborn.common.block.machine.MinerPowerType;
 import net.dries007.tfc.common.items.TFCItems;
 import net.dries007.tfc.util.Metal;
 import net.minecraft.world.item.BlockItem;
@@ -20,9 +21,17 @@ public class TFCRebornBlocks
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
-    public static final RegistryObject<Block> MINER = BLOCKS.register("miner",
-            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 8, 1,
-                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.COPPER).get(Metal.ItemType.PICKAXE).get().getDefaultInstance()));
+    public static final RegistryObject<Block> ELECTRIC_ORE_MINER = BLOCKS.register("electric_ore_miner",
+            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 16, 100,
+                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.WROUGHT_IRON).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 10));
 
-    public static final RegistryObject<Item> MINER_ITEM = ITEMS.register("miner", () -> new BlockItem(MINER.get(), new Item.Properties()));
+    public static final RegistryObject<Block> ADVANCED_ELECTRIC_ORE_MINER = BLOCKS.register("advanced_electric_ore_miner",
+            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 32, 50,
+                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.BLACK_STEEL).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 40));
+
+    public static final RegistryObject<Item> ELECTRIC_ORE_MINER_ITEM = ITEMS.register("electric_ore_miner",
+            () -> new BlockItem(ELECTRIC_ORE_MINER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ADVANCED_ELECTRIC_ORE_MINER_ITEM = ITEMS.register("advanced_electric_ore_miner",
+            () -> new BlockItem(ADVANCED_ELECTRIC_ORE_MINER.get(), new Item.Properties()));
 }
