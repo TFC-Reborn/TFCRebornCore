@@ -1,23 +1,18 @@
 package com.tfcreborn.common.block.machine;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 
 public class MinerLogic
 {
@@ -37,26 +32,20 @@ public class MinerLogic
     private int retractionDepth;
     private int retractionProgress;
     private int lastClearedY = Integer.MAX_VALUE;
+    private final ItemStackHandler itemBuffer;
 
-    public MinerLogic(int radius, int speed, ItemStack miningTool)
+    public MinerLogic(int radius, int speed, ItemStack miningTool, ItemStackHandler itemBuffer)
     {
         this.radius = radius;
         this.speed = speed;
         this.miningTool = miningTool.copy();
+        this.itemBuffer = itemBuffer;
     }
 
     public void tick(ServerLevel level, BlockPos machinePos)
     {
         if (finished || pipeBlocked || retracting)
         {
-            return;
-        }
-
-        BlockPos outputPos = machinePos.above();
-
-        if (!canOutput(level, outputPos))
-        {
-            outputBlocked = true;
             return;
         }
 
@@ -202,23 +191,6 @@ public class MinerLogic
         return true;
     }
 
-    private boolean canOutput(ServerLevel level, BlockPos outputPos)
-    {
-        if (!level.hasChunkAt(outputPos))
-        {
-            return false;
-        }
-
-        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
-        {
-            return true;
-        }
-
-        BlockEntity blockEntity = level.getBlockEntity(outputPos);
-
-        return blockEntity != null && blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent();
-    }
-
     private boolean mineBlock(ServerLevel level, BlockPos machinePos, BlockPos pos, BlockState state)
     {
         LootParams.Builder builder = new LootParams.Builder(level).withParameter(LootContextParams.BLOCK_STATE, state)
@@ -227,93 +199,13 @@ public class MinerLogic
 
         List<ItemStack> drops = state.getDrops(builder);
 
-        BlockPos outputPos = machinePos.above();
-
-        if (!canAcceptDrops(level, outputPos, drops))
-        {
-            return false;
-        }
-
-        if (!level.destroyBlock(pos, false))
-        {
-            return false;
-        }
-
-        outputDrops(level, outputPos, drops);
-
-        return true;
-    }
-
-    private boolean canAcceptDrops(ServerLevel level, BlockPos outputPos, List<ItemStack> drops)
-    {
-        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
-        {
-            return true;
-        }
-
-        BlockEntity blockEntity = level.getBlockEntity(outputPos);
-
-        if (blockEntity == null)
-        {
-            return false;
-        }
-
-        IItemHandler handler = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).orElse(null);
-
-        if (handler == null)
-        {
-            return false;
-        }
-
-        List<ItemStack> reserved = new ArrayList<>();
-
-        for (int slot = 0; slot < handler.getSlots(); slot++)
-        {
-            reserved.add(handler.getStackInSlot(slot).copy());
-        }
+        // Simulate the complete set of drops in a temporary inventory.
+        ItemStackHandler simulatedBuffer = new ItemStackHandler(itemBuffer.getSlots());
+        simulatedBuffer.deserializeNBT(itemBuffer.serializeNBT());
 
         for (ItemStack drop : drops)
         {
-            ItemStack remaining = drop.copy();
-
-            for (int slot = 0; slot < handler.getSlots() && !remaining.isEmpty(); slot++)
-            {
-                ItemStack existing = reserved.get(slot);
-
-                if (!existing.isEmpty() && !ItemHandlerHelper.canItemStacksStack(existing, remaining))
-                {
-                    continue;
-                }
-
-                ItemStack simulated = handler.insertItem(slot, remaining.copy(), true);
-
-                int allowed = remaining.getCount() - simulated.getCount();
-
-                if (existing.isEmpty())
-                {
-                    allowed = Math.min(allowed, Math.min(handler.getSlotLimit(slot), remaining.getMaxStackSize()));
-                } else
-                {
-                    allowed = Math.min(allowed, Math.min(handler.getSlotLimit(slot), existing.getMaxStackSize()) - existing.getCount());
-                }
-
-                if (allowed <= 0)
-                {
-                    continue;
-                }
-
-                if (existing.isEmpty())
-                {
-                    ItemStack inserted = remaining.copy();
-                    inserted.setCount(allowed);
-                    reserved.set(slot, inserted);
-                } else
-                {
-                    existing.grow(allowed);
-                }
-
-                remaining.shrink(allowed);
-            }
+            ItemStack remaining = ItemHandlerHelper.insertItemStacked(simulatedBuffer, drop.copy(), false);
 
             if (!remaining.isEmpty())
             {
@@ -321,58 +213,15 @@ public class MinerLogic
             }
         }
 
+        if (!level.destroyBlock(pos, false))
+        {
+            return false;
+        }
+
+        // The simulated insertion succeeded, so commit the resulting inventory.
+        itemBuffer.deserializeNBT(simulatedBuffer.serializeNBT());
+
         return true;
-    }
-
-    private void outputDrops(ServerLevel level, BlockPos outputPos, List<ItemStack> drops)
-    {
-        if (level.getBlockState(outputPos).isAir() || !level.getFluidState(outputPos).isEmpty())
-        {
-            for (ItemStack drop : drops)
-            {
-                ejectItem(level, outputPos, drop);
-            }
-
-            return;
-        }
-
-        BlockEntity blockEntity = level.getBlockEntity(outputPos);
-
-        if (blockEntity == null)
-        {
-            return;
-        }
-
-        IItemHandler handler = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).orElse(null);
-
-        if (handler == null)
-        {
-            return;
-        }
-
-        for (ItemStack drop : drops)
-        {
-            ItemStack remaining = ItemHandlerHelper.insertItemStacked(handler, drop.copy(), false);
-
-            if (!remaining.isEmpty())
-            {
-                ejectItem(level, outputPos, remaining);
-            }
-        }
-    }
-
-    private void ejectItem(ServerLevel level, BlockPos outputPos, ItemStack stack)
-    {
-        if (stack.isEmpty())
-        {
-            return;
-        }
-
-        ItemEntity itemEntity = new ItemEntity(level, outputPos.getX() + 0.5, outputPos.getY() + 0.5, outputPos.getZ() + 0.5, stack.copy());
-
-        itemEntity.setDeltaMovement(0, 0.15, 0);
-
-        level.addFreshEntity(itemEntity);
     }
 
     private void advancePosition(BlockPos machinePos)

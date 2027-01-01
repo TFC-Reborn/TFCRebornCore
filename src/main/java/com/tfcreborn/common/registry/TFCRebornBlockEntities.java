@@ -15,5 +15,5 @@ public class TFCRebornBlockEntities
 
     public static final RegistryObject<BlockEntityType<MinerBlockEntity>> MINER = BLOCK_ENTITIES.register("miner",
             () -> BlockEntityType.Builder.of(MinerBlockEntity::new, TFCRebornBlocks.STEAM_ORE_MINER.get(), TFCRebornBlocks.ELECTRIC_ORE_MINER.get(),
-                    TFCRebornBlocks.ADVANCED_ELECTRIC_ORE_MINER.get()).build(null));
+                    TFCRebornBlocks.ADVANCED_ELECTRIC_ORE_MINER.get(), TFCRebornBlocks.ELITE_ELECTRIC_ORE_MINER.get()).build(null));
 }
