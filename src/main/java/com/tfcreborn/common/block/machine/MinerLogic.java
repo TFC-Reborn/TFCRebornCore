@@ -115,18 +115,6 @@ public class MinerLogic
 
             BlockState state = level.getBlockState(currentPos);
 
-            if (state.is(Tags.Blocks.ORES))
-            {
-                if (canMineBlock(state))
-                {
-                    System.out.println("Found ore: " + state.getBlock() + " at " + currentPos);
-                    break;
-                } else
-                {
-                    System.out.println("Skipping ore (insufficient mining tier): " + state.getBlock() + " at " + currentPos);
-                }
-            }
-
             advancePosition(machinePos);
             scanned++;
         }
