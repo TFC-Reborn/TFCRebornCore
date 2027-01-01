@@ -1,25 +1,102 @@
+# TFC Reborn Core
 
-Installation information
-=======
+TFC Reborn Core is a custom Minecraft mod developed for the TFC Reborn modpack.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+The mod introduces additional mechanics, machines, and integrations designed
+to expand TerraFirmaCraft's industrial progression and automation systems.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+## Features
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+### Ore Miners
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+TFC Reborn Core introduces custom ore mining machines inspired by the
+functionality of GregTech CEu Modern miners.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+These machines have been independently implemented specifically for
+TFC Reborn and do not use GregTech's machine framework.
+
+Current mining machines include:
+
+- Steam Ore Miner
+- Electric Ore Miner
+- Advanced Electric Ore Miner
+
+Features include:
+
+- Automated ore mining
+- Configurable mining ranges and speeds
+- Mining tier restrictions
+- Steam and FE power systems
+- Visual mining pipe extension and retraction
+- Four-slot internal item storage
+- Automatic item output
+- External item extraction
+- Redstone-controlled operation
+
+## Compatibility
+
+- Minecraft 1.20.1
+- Minecraft Forge
+- TerraFirmaCraft
+
+TFC Reborn Core is primarily developed for use within the TFC Reborn modpack.
+
+## Credits and Attribution
+
+### TerraFirmaCraft
+
+Some textures used by TFC Reborn Core are derived from and modified versions
+of original TerraFirmaCraft textures.
+
+The following machine textures contain modified TerraFirmaCraft assets:
+
+- Steam Ore Miner
+- Electric Ore Miner
+- Advanced Electric Ore Miner
+
+These textures have been adapted for use in TFC Reborn Core.
+
+Original Project:
+https://github.com/TerraFirmaCraft/TerraFirmaCraft
+
+Original License:
+European Union Public Licence v1.2 (EUPL-1.2)
+
+The modified TerraFirmaCraft-derived assets are distributed under the
+EUPL v1.2, subject to its terms and conditions.
+
+The original TerraFirmaCraft project and its contributors retain their
+respective copyrights.
+
+Modification Date: 01/01/2027
+
+### GregTech CEu Modern
+
+The ore mining machines are inspired by the functionality and progression
+of GregTech CEu Modern's mining machines.
+
+The mining logic, block entities, and associated systems have been
+independently implemented for TFC Reborn Core.
+
+No GregTech CEu Modern source code is included in these implementations.
+
+Original Project:
+https://github.com/GregTechCEu/GregTech-Modern
+
+## Licensing
+
+TFC Reborn Core contains independently developed code alongside certain
+third-party-derived assets.
+
+The TerraFirmaCraft-derived textures identified above are distributed
+under the European Union Public Licence v1.2 (EUPL-1.2).
+
+A copy of the EUPL v1.2 licence should be included with the distributed
+project, and the corresponding modified assets should remain available
+in source form.
+
+The licensing of independently developed code is documented separately
+from the third-party asset attribution.
+
+For additional licensing information, refer to the licence files
+included with this repository.

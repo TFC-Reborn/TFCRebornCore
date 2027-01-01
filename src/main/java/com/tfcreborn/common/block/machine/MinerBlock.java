@@ -17,6 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,6 +32,8 @@ public class MinerBlock extends BaseEntityBlock
     private final int speed;
     private final Supplier<ItemStack> miningTool;
 
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
     public MinerBlock(BlockBehaviour.Properties properties, int radius, int speed, Supplier<ItemStack> tool, MinerPowerType powerType, int powerConsumption)
     {
         super(properties);
@@ -38,6 +43,14 @@ public class MinerBlock extends BaseEntityBlock
         this.miningTool = tool;
         this.powerType = powerType;
         this.powerConsumption = powerConsumption;
+
+        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder)
+    {
+        builder.add(LIT);
     }
 
     @Override

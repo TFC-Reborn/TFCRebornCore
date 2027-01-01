@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "tfcreborn:block/elite_electric_ore_miner_side",
+    "top": "tfcreborn:block/elite_electric_ore_miner_top",
+    "bottom": "tfcreborn:block/elite_electric_ore_miner_bottom"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "tfcreborn:block/advanced_electric_ore_miner"
+    },
+    "lit=true": {
+      "model": "tfcreborn:block/advanced_electric_ore_miner_active"
+    }
+  }
+}

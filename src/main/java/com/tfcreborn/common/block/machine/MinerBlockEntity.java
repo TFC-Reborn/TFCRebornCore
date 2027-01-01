@@ -139,15 +139,28 @@ public class MinerBlockEntity extends BlockEntity
         // Retraction continues regardless of redstone or available power.
         if (blockEntity.minerLogic.isRetracting())
         {
+            blockEntity.updateLitState(serverLevel, pos, true);
+
             blockEntity.minerLogic.tickRetraction();
             blockEntity.setChanged();
 
-            serverLevel.sendBlockUpdated(pos, state, state, 3);
+            int currentDepth = blockEntity.getMiningDepth();
+
+            if (currentDepth != blockEntity.lastSyncedDepth)
+            {
+                blockEntity.lastSyncedDepth = currentDepth;
+
+                BlockState currentState = serverLevel.getBlockState(pos);
+                serverLevel.sendBlockUpdated(pos, currentState, currentState, 3);
+            }
+
             return;
         }
 
         if (!serverLevel.hasNeighborSignal(pos))
         {
+            blockEntity.updateLitState(serverLevel, pos, false);
+
             if (blockEntity.minerLogic.isPipeBlocked())
             {
                 blockEntity.minerLogic.resetPipeBlocked();
@@ -159,6 +172,7 @@ public class MinerBlockEntity extends BlockEntity
 
         if (blockEntity.minerLogic.isFinished() || blockEntity.minerLogic.isPipeBlocked())
         {
+            blockEntity.updateLitState(serverLevel, pos, false);
             return;
         }
 
@@ -176,11 +190,22 @@ public class MinerBlockEntity extends BlockEntity
 
         if (!hasPower)
         {
+            blockEntity.updateLitState(serverLevel, pos, false);
             return;
         }
 
         blockEntity.minerLogic.tick(serverLevel, pos);
         blockEntity.setChanged();
+
+        boolean active = !blockEntity.minerLogic.isFinished() && !blockEntity.minerLogic.isPipeBlocked() && !blockEntity.minerLogic.isOutputBlocked();
+
+        // Retraction is also considered active.
+        if (blockEntity.minerLogic.isRetracting())
+        {
+            active = true;
+        }
+
+        blockEntity.updateLitState(serverLevel, pos, active);
 
         int currentDepth = blockEntity.getMiningDepth();
 
@@ -188,7 +213,8 @@ public class MinerBlockEntity extends BlockEntity
         {
             blockEntity.lastSyncedDepth = currentDepth;
 
-            serverLevel.sendBlockUpdated(pos, state, state, 3);
+            BlockState currentState = serverLevel.getBlockState(pos);
+            serverLevel.sendBlockUpdated(pos, currentState, currentState, 3);
         }
     }
 
@@ -379,6 +405,16 @@ public class MinerBlockEntity extends BlockEntity
         }
     }
 
+    private void updateLitState(ServerLevel level, BlockPos pos, boolean lit)
+    {
+        BlockState state = level.getBlockState(pos);
+
+        if (state.hasProperty(MinerBlock.LIT) && state.getValue(MinerBlock.LIT) != lit)
+        {
+            level.setBlock(pos, state.setValue(MinerBlock.LIT, lit), 3);
+        }
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag)
     {
@@ -388,6 +424,7 @@ public class MinerBlockEntity extends BlockEntity
         tag.put("Energy", energyStorage.serializeNBT());
         tag.put("Steam", steamTank.writeToNBT(new CompoundTag()));
         tag.put("Inventory", itemBuffer.serializeNBT());
+        tag.putBoolean("AutoOutput", autoOutput);
     }
 
     @Override
@@ -410,6 +447,10 @@ public class MinerBlockEntity extends BlockEntity
         if (tag.contains("Inventory"))
         {
             itemBuffer.deserializeNBT(tag.getCompound("Inventory"));
+        }
+        if (tag.contains("AutoOutput"))
+        {
+            autoOutput = tag.getBoolean("AutoOutput");
         }
     }
 

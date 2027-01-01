@@ -1,4 +1,9 @@
 {
+  "block.tfcreborn.steam_ore_miner": "Steam Ore Miner",
+  "block.tfcreborn.electric_ore_miner": "Electric Ore Miner",
+  "block.tfcreborn.advanced_electric_ore_miner": "Advanced Electric Ore Miner",
+  "block.tfcreborn.elite_electric_ore_miner": "Elite Electric Ore Miner",
+
   "message.tfcreborn.auto_output_enabled": "Auto-output enabled",
   "message.tfcreborn.auto_output_disabled": "Auto-output disabled"
 }

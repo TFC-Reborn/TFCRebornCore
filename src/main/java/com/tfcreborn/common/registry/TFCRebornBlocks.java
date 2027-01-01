@@ -47,5 +47,5 @@ public class TFCRebornBlocks
             () -> new BlockItem(ADVANCED_ELECTRIC_ORE_MINER.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> ELITE_ELECTRIC_ORE_MINER_ITEM = ITEMS.register("elite_electric_ore_miner",
-            () -> new BlockItem(ADVANCED_ELECTRIC_ORE_MINER.get(), new Item.Properties()));
+            () -> new BlockItem(ELITE_ELECTRIC_ORE_MINER.get(), new Item.Properties()));
 }
