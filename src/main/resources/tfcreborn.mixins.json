@@ -19,7 +19,8 @@
     "common.railcraft.TankGaugeBlockMixin",
     "common.terrafirmacraft.TFCIngotPileSound",
     "common.terrafirmacraft.TFCIngotPlaceSound",
-    "common.terrafirmacraft.TFCLeaveDecayLoot"
+    "common.terrafirmacraft.TFCLeaveDecayLoot",
+    "common.twilightforest.CritterBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

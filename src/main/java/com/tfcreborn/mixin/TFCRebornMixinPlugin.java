@@ -45,6 +45,10 @@ public class TFCRebornMixinPlugin implements IMixinConfigPlugin
             return Mods.RAILCRAFT_REBORN.isLoaded();
         }
 
+        if (mixinClassName.endsWith("CritterBlockMixin"))
+        {
+            return Mods.TWILIGHT_FOREST.isLoaded();
+        }
         return true;
     }
 

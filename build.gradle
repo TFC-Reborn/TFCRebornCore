@@ -189,6 +189,9 @@ dependencies {
     // Railcraft
     compileOnly(fg.deobf("curse.maven:railcraft-901491:${railcraft_version}"))
 
+    // Twilight Forest
+    compileOnly(fg.deobf("curse.maven:twilight_forest-227639:${twilight_forest_version}"))
+
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html

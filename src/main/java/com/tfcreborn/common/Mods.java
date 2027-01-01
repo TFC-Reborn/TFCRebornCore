@@ -9,7 +9,8 @@ public enum Mods
     BOTANIA("botania"),
     IMMERSIVE_ENGINEERING("immersiveengineering"),
     RAILCRAFT_REBORN("railcraft"),
-    NECROMANCY("necromancy")
+    NECROMANCY("necromancy"),
+    TWILIGHT_FOREST("twilightforest")
 
     ;
     // spotless:on
