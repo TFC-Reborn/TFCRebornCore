@@ -13,6 +13,7 @@ public class TFCRebornBlockEntities
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
 
-    public static final RegistryObject<BlockEntityType<MinerBlockEntity>> MINER = BLOCK_ENTITIES.register("miner", () -> BlockEntityType.Builder
-            .of(MinerBlockEntity::new, TFCRebornBlocks.ELECTRIC_ORE_MINER.get(), TFCRebornBlocks.ADVANCED_ELECTRIC_ORE_MINER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<MinerBlockEntity>> MINER = BLOCK_ENTITIES.register("miner",
+            () -> BlockEntityType.Builder.of(MinerBlockEntity::new, TFCRebornBlocks.STEAM_ORE_MINER.get(), TFCRebornBlocks.ELECTRIC_ORE_MINER.get(),
+                    TFCRebornBlocks.ADVANCED_ELECTRIC_ORE_MINER.get()).build(null));
 }

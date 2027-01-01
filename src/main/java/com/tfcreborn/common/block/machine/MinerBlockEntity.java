@@ -1,5 +1,6 @@
 package com.tfcreborn.common.block.machine;
 
+import com.tfcreborn.common.TFCRebornTags;
 import com.tfcreborn.common.registry.TFCRebornBlockEntities;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +24,14 @@ public class MinerBlockEntity extends BlockEntity
 
     private final MinerLogic minerLogic;
 
-    private final FluidTank steamTank = new FluidTank(8_000);
+    private final FluidTank steamTank = new FluidTank(8_000, stack -> stack.getFluid().builtInRegistryHolder().is(TFCRebornTags.Fluids.STEAM))
+    {
+        @Override
+        protected void onContentsChanged()
+        {
+            MinerBlockEntity.this.setChanged();
+        }
+    };
 
     private final EnergyStorage energyStorage = new EnergyStorage(100_000, 1_000, 1_000)
     {
@@ -42,6 +51,8 @@ public class MinerBlockEntity extends BlockEntity
 
     private LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> energyStorage);
 
+    private LazyOptional<IFluidHandler> fluidCapability = LazyOptional.of(() -> steamTank);
+
     public MinerBlockEntity(BlockPos pos, BlockState state)
     {
         super(TFCRebornBlockEntities.MINER.get(), pos, state);
@@ -58,19 +69,6 @@ public class MinerBlockEntity extends BlockEntity
             return;
         }
 
-        if (serverLevel.getGameTime() % 20 == 0)
-        {
-            System.out.println(
-                    "Miner: " + pos +
-                            " | Block: " + state.getBlock() +
-                            " | Redstone: " + serverLevel.hasNeighborSignal(pos) +
-                            " | Energy: " + blockEntity.energyStorage.getEnergyStored() +
-                            " | Finished: " + blockEntity.minerLogic.isFinished() +
-                            " | Output blocked: " + blockEntity.minerLogic.isOutputBlocked() +
-                            " | Scan position: " + blockEntity.minerLogic.getCurrentPos()
-            );
-        }
-
         if (!serverLevel.hasNeighborSignal(pos))
         {
             return;
@@ -83,13 +81,41 @@ public class MinerBlockEntity extends BlockEntity
 
         MinerBlock block = (MinerBlock) state.getBlock();
 
-        if (!blockEntity.consumeEnergy(block.getPowerConsumption()))
+        boolean hasPower;
+
+        if (block.getPowerType() == MinerPowerType.STEAM)
+        {
+            hasPower = blockEntity.consumeSteam(block.getPowerConsumption());
+        } else
+        {
+            hasPower = blockEntity.consumeEnergy(block.getPowerConsumption());
+        }
+
+        if (!hasPower)
         {
             return;
         }
 
         blockEntity.minerLogic.tick(serverLevel, pos);
         blockEntity.setChanged();
+    }
+
+    private boolean consumeSteam(int amount)
+    {
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        if (steamTank.getFluidAmount() <= amount)
+        {
+            return false;
+        }
+
+        steamTank.drain(amount, IFluidHandler.FluidAction.EXECUTE);
+        setChanged();
+
+        return true;
     }
 
     private boolean consumeEnergy(int amount)
@@ -118,9 +144,20 @@ public class MinerBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
     {
-        if (cap == ForgeCapabilities.ENERGY && side != Direction.UP)
+        MinerBlock block = (MinerBlock) getBlockState().getBlock();
+
+        if (block.getPowerType() == MinerPowerType.STEAM)
         {
-            return energyCapability.cast();
+            if (cap == ForgeCapabilities.FLUID_HANDLER && side != Direction.UP)
+            {
+                return fluidCapability.cast();
+            }
+        } else if (block.getPowerType() == MinerPowerType.FE)
+        {
+            if (cap == ForgeCapabilities.ENERGY && side != Direction.UP)
+            {
+                return energyCapability.cast();
+            }
         }
 
         return super.getCapability(cap, side);
@@ -130,14 +167,18 @@ public class MinerBlockEntity extends BlockEntity
     public void invalidateCaps()
     {
         super.invalidateCaps();
+
         energyCapability.invalidate();
+        fluidCapability.invalidate();
     }
 
     @Override
     public void reviveCaps()
     {
         super.reviveCaps();
+
         energyCapability = LazyOptional.of(() -> energyStorage);
+        fluidCapability = LazyOptional.of(() -> steamTank);
     }
 
     @Override
@@ -147,6 +188,7 @@ public class MinerBlockEntity extends BlockEntity
 
         tag.put("MinerLogic", minerLogic.save());
         tag.put("Energy", energyStorage.serializeNBT());
+        tag.put("Steam", steamTank.writeToNBT(new CompoundTag()));
     }
 
     @Override
@@ -161,6 +203,10 @@ public class MinerBlockEntity extends BlockEntity
         if (tag.contains("Energy"))
         {
             energyStorage.deserializeNBT(tag.get("Energy"));
+        }
+        if (tag.contains("Steam"))
+        {
+            steamTank.readFromNBT(tag.getCompound("Steam"));
         }
     }
 }

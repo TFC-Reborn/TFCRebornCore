@@ -169,8 +169,6 @@ public class MinerLogic
 
         outputDrops(level, outputPos, drops);
 
-        System.out.println("Mined ore at " + pos);
-
         return true;
     }
 

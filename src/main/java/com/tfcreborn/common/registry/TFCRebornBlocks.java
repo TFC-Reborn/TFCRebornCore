@@ -21,13 +21,20 @@ public class TFCRebornBlocks
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
 
+    public static final RegistryObject<Block> STEAM_ORE_MINER = BLOCKS.register("steam_ore_miner",
+            () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 16, 100,
+                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.BRONZE).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.STEAM, 20));
+
     public static final RegistryObject<Block> ELECTRIC_ORE_MINER = BLOCKS.register("electric_ore_miner",
             () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 16, 100,
-                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.WROUGHT_IRON).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 10));
+                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.WROUGHT_IRON).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 20));
 
     public static final RegistryObject<Block> ADVANCED_ELECTRIC_ORE_MINER = BLOCKS.register("advanced_electric_ore_miner",
             () -> new MinerBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops(), 32, 50,
-                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.BLACK_STEEL).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 40));
+                    () -> TFCItems.METAL_ITEMS.get(Metal.Default.BLACK_STEEL).get(Metal.ItemType.PICKAXE).get().getDefaultInstance(), MinerPowerType.FE, 80));
+
+    public static final RegistryObject<Item> STEAM_ORE_MINER_ITEM = ITEMS.register("steam_ore_miner",
+            () -> new BlockItem(STEAM_ORE_MINER.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> ELECTRIC_ORE_MINER_ITEM = ITEMS.register("electric_ore_miner",
             () -> new BlockItem(ELECTRIC_ORE_MINER.get(), new Item.Properties()));
