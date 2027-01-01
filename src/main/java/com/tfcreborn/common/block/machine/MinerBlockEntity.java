@@ -6,10 +6,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -23,6 +26,8 @@ public class MinerBlockEntity extends BlockEntity
 {
 
     private final MinerLogic minerLogic;
+
+    private int lastSyncedDepth = -1;
 
     private final FluidTank steamTank = new FluidTank(8_000, stack -> stack.getFluid().builtInRegistryHolder().is(TFCRebornTags.Fluids.STEAM))
     {
@@ -98,6 +103,15 @@ public class MinerBlockEntity extends BlockEntity
 
         blockEntity.minerLogic.tick(serverLevel, pos);
         blockEntity.setChanged();
+
+        int currentDepth = blockEntity.getMiningDepth();
+
+        if (currentDepth != blockEntity.lastSyncedDepth)
+        {
+            blockEntity.lastSyncedDepth = currentDepth;
+
+            serverLevel.sendBlockUpdated(pos, state, state, 3);
+        }
     }
 
     private boolean consumeSteam(int amount)
@@ -182,6 +196,28 @@ public class MinerBlockEntity extends BlockEntity
     }
 
     @Override
+    public AABB getRenderBoundingBox()
+    {
+        BlockPos pos = getBlockPos();
+
+        int depth = getMiningDepth();
+
+        return new AABB(pos.getX(), pos.getY() - depth, pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
+    }
+
+    public int getMiningDepth()
+    {
+        BlockPos currentPos = minerLogic.getCurrentPos();
+
+        if (currentPos == null)
+        {
+            return 0;
+        }
+
+        return Math.max(0, getBlockPos().getY() - currentPos.getY());
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag)
     {
         super.saveAdditional(tag);
@@ -207,6 +243,27 @@ public class MinerBlockEntity extends BlockEntity
         if (tag.contains("Steam"))
         {
             steamTank.readFromNBT(tag.getCompound("Steam"));
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag()
+    {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket()
+    {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt)
+    {
+        if (pkt.getTag() != null)
+        {
+            load(pkt.getTag());
         }
     }
 }
