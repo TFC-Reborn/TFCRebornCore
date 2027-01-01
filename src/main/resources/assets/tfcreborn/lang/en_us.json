@@ -5,5 +5,8 @@
   "block.tfcreborn.elite_electric_ore_miner": "Elite Electric Ore Miner",
 
   "message.tfcreborn.auto_output_enabled": "Auto-output enabled",
-  "message.tfcreborn.auto_output_disabled": "Auto-output disabled"
+  "message.tfcreborn.auto_output_disabled": "Auto-output disabled",
+
+  "message.tfcreborn.sound_enabled": "Miner sound enabled",
+  "message.tfcreborn.sound_disabled": "Miner sound disabled"
 }

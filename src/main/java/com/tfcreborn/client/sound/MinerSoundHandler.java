@@ -1,6 +1,7 @@
 package com.tfcreborn.client.sound;
 
 import com.tfcreborn.common.block.machine.MinerBlock;
+import com.tfcreborn.common.block.machine.MinerBlockEntity;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -50,7 +51,7 @@ public class MinerSoundHandler
             return;
         }
 
-        // Remove sounds belonging to inactive or unloaded miners.
+        // Remove sounds belonging to inactive, unloaded, or muted miners.
         Iterator<Map.Entry<BlockPos, MinerRunningSound>> iterator = SOUNDS.entrySet().iterator();
 
         while (iterator.hasNext())
@@ -68,7 +69,8 @@ public class MinerSoundHandler
 
             BlockState state = level.getBlockState(pos);
 
-            if (!(state.getBlock() instanceof MinerBlock) || !state.getValue(MinerBlock.LIT))
+            if (!(state.getBlock() instanceof MinerBlock) || !state.getValue(MinerBlock.LIT) || !(level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
+                    || !miner.isSoundEnabled())
             {
                 minecraft.getSoundManager().stop(entry.getValue());
                 iterator.remove();
@@ -88,6 +90,12 @@ public class MinerSoundHandler
             BlockState state = level.getBlockState(pos);
 
             if (!(state.getBlock() instanceof MinerBlock) || !state.getValue(MinerBlock.LIT))
+            {
+                continue;
+            }
+
+            // Do not start sounds for muted miners.
+            if (!(level.getBlockEntity(pos) instanceof MinerBlockEntity miner) || !miner.isSoundEnabled())
             {
                 continue;
             }

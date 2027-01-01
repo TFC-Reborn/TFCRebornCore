@@ -2,6 +2,7 @@ package com.tfcreborn.client.sound;
 
 import blusunrize.immersiveengineering.common.util.IESounds;
 import com.tfcreborn.common.block.machine.MinerBlock;
+import com.tfcreborn.common.block.machine.MinerBlockEntity;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -36,9 +37,11 @@ public class MinerRunningSound extends AbstractTickableSoundInstance
     {
         BlockState state = level.getBlockState(pos);
 
-        if (!(state.getBlock() instanceof MinerBlock) || !state.getValue(MinerBlock.LIT))
+        if (!(state.getBlock() instanceof MinerBlock) || !state.getValue(MinerBlock.LIT) || !(level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
+                || !miner.isSoundEnabled())
         {
             stop();
+            return;
         }
     }
 }

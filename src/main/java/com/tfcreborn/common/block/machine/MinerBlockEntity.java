@@ -34,6 +34,7 @@ public class MinerBlockEntity extends BlockEntity
     private int lastSyncedDepth = -1;
 
     private boolean autoOutput;
+    private boolean soundEnabled = true;
 
     private final FluidTank steamTank = new FluidTank(8_000, stack -> stack.getFluid().builtInRegistryHolder().is(TFCRebornTags.Fluids.STEAM))
     {
@@ -348,6 +349,22 @@ public class MinerBlockEntity extends BlockEntity
         return minerLogic.getRetractionDepth();
     }
 
+    public void toggleSound()
+    {
+        soundEnabled = !soundEnabled;
+        setChanged();
+
+        if (level != null && !level.isClientSide)
+        {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    public boolean isSoundEnabled()
+    {
+        return soundEnabled;
+    }
+
     public void toggleAutoOutput()
     {
         autoOutput = !autoOutput;
@@ -425,6 +442,7 @@ public class MinerBlockEntity extends BlockEntity
         tag.put("Steam", steamTank.writeToNBT(new CompoundTag()));
         tag.put("Inventory", itemBuffer.serializeNBT());
         tag.putBoolean("AutoOutput", autoOutput);
+        tag.putBoolean("SoundEnabled", soundEnabled);
     }
 
     @Override
@@ -452,6 +470,7 @@ public class MinerBlockEntity extends BlockEntity
         {
             autoOutput = tag.getBoolean("AutoOutput");
         }
+        soundEnabled = !tag.contains("SoundEnabled") || tag.getBoolean("SoundEnabled");
     }
 
     @Override
