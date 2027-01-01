@@ -74,12 +74,28 @@ public class MinerBlockEntity extends BlockEntity
             return;
         }
 
-        if (!serverLevel.hasNeighborSignal(pos))
+        // Retraction continues regardless of redstone or available power.
+        if (blockEntity.minerLogic.isRetracting())
         {
+            blockEntity.minerLogic.tickRetraction();
+            blockEntity.setChanged();
+
+            serverLevel.sendBlockUpdated(pos, state, state, 3);
             return;
         }
 
-        if (blockEntity.minerLogic.isFinished())
+        if (!serverLevel.hasNeighborSignal(pos))
+        {
+            if (blockEntity.minerLogic.isPipeBlocked())
+            {
+                blockEntity.minerLogic.resetPipeBlocked();
+                blockEntity.setChanged();
+            }
+
+            return;
+        }
+
+        if (blockEntity.minerLogic.isFinished() || blockEntity.minerLogic.isPipeBlocked())
         {
             return;
         }
@@ -207,14 +223,34 @@ public class MinerBlockEntity extends BlockEntity
 
     public int getMiningDepth()
     {
-        BlockPos currentPos = minerLogic.getCurrentPos();
-
-        if (currentPos == null)
+        if (minerLogic.isFinished())
         {
             return 0;
         }
 
-        return Math.max(0, getBlockPos().getY() - currentPos.getY());
+        if (minerLogic.isRetracting())
+        {
+            return minerLogic.getRetractionDepth();
+        }
+
+        int lastClearedY = minerLogic.getLastClearedY();
+
+        if (lastClearedY == Integer.MAX_VALUE)
+        {
+            return 0;
+        }
+
+        return Math.max(0, getBlockPos().getY() - lastClearedY);
+    }
+
+    public boolean isRetracting()
+    {
+        return minerLogic.isRetracting();
+    }
+
+    public int getRetractionDepth()
+    {
+        return minerLogic.getRetractionDepth();
     }
 
     @Override

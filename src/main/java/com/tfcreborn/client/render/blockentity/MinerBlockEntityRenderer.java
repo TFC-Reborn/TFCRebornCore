@@ -57,10 +57,4 @@ public class MinerBlockEntityRenderer implements BlockEntityRenderer<MinerBlockE
 
         poseStack.popPose();
     }
-
-    @Override
-    public boolean shouldRenderOffScreen(MinerBlockEntity blockEntity)
-    {
-        return true;
-    }
 }

@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -31,6 +32,11 @@ public class MinerLogic
     private int progress;
     private boolean finished;
     private boolean outputBlocked;
+    private boolean pipeBlocked;
+    private boolean retracting;
+    private int retractionDepth;
+    private int retractionProgress;
+    private int lastClearedY = Integer.MAX_VALUE;
 
     public MinerLogic(int radius, int speed, ItemStack miningTool)
     {
@@ -41,7 +47,7 @@ public class MinerLogic
 
     public void tick(ServerLevel level, BlockPos machinePos)
     {
-        if (finished)
+        if (finished || pipeBlocked || retracting)
         {
             return;
         }
@@ -61,13 +67,24 @@ public class MinerLogic
 
         if (currentPos.getY() < level.getMinBuildHeight())
         {
-            finished = true;
+            startRetraction(machinePos);
             return;
         }
 
         if (!level.hasChunkAt(currentPos))
         {
             return;
+        }
+
+        // Clear one central block when entering a new Y-level.
+        if (currentPos.getY() != lastClearedY)
+        {
+            if (!clearMiningPipe(level, machinePos))
+            {
+                return;
+            }
+
+            lastClearedY = currentPos.getY();
         }
 
         BlockState currentState = level.getBlockState(currentPos);
@@ -104,8 +121,8 @@ public class MinerLogic
         {
             if (currentPos.getY() < level.getMinBuildHeight())
             {
-                finished = true;
-                break;
+                startRetraction(machinePos);
+                return;
             }
 
             if (!level.hasChunkAt(currentPos))
@@ -120,14 +137,69 @@ public class MinerLogic
                 break;
             }
 
+            int previousY = currentPos.getY();
+
             advancePosition(machinePos);
             scanned++;
+
+            // Stop scanning when moving to the next layer.
+            if (currentPos.getY() != previousY)
+            {
+                break;
+            }
         }
     }
 
     private boolean canMineBlock(BlockState state)
     {
         return miningTool.isCorrectToolForDrops(state);
+    }
+
+    private boolean clearMiningPipe(ServerLevel level, BlockPos machinePos)
+    {
+        BlockPos pipePos = new BlockPos(machinePos.getX(), currentPos.getY(), machinePos.getZ());
+
+        if (!level.hasChunkAt(pipePos))
+        {
+            return false;
+        }
+
+        BlockState state = level.getBlockState(pipePos);
+
+        if (state.isAir())
+        {
+            return true;
+        }
+
+        // Bedrock triggers permanent completion after retraction.
+        if (state.is(Blocks.BEDROCK))
+        {
+            startRetraction(machinePos);
+            return false;
+        }
+
+        // Other unmineable blocks stop the miner until reset.
+        if (state.getDestroySpeed(level, pipePos) < 0)
+        {
+            pipeBlocked = true;
+            return false;
+        }
+
+        if (state.requiresCorrectToolForDrops() && !canMineBlock(state))
+        {
+            pipeBlocked = true;
+            return false;
+        }
+
+        if (!mineBlock(level, machinePos, pipePos, state))
+        {
+            outputBlocked = true;
+            return false;
+        }
+
+        outputBlocked = false;
+
+        return true;
     }
 
     private boolean canOutput(ServerLevel level, BlockPos outputPos)
@@ -335,6 +407,51 @@ public class MinerLogic
         currentPos = new BlockPos(x, y, z);
     }
 
+    private void startRetraction(BlockPos machinePos)
+    {
+        if (retracting || finished)
+        {
+            return;
+        }
+
+        retracting = true;
+
+        if (lastClearedY == Integer.MAX_VALUE)
+        {
+            retractionDepth = 0;
+        } else
+        {
+            retractionDepth = Math.max(0, machinePos.getY() - lastClearedY);
+        }
+    }
+
+    public void tickRetraction()
+    {
+        if (!retracting)
+        {
+            return;
+        }
+
+        retractionProgress++;
+
+        if (retractionProgress >= 10)
+        {
+            retractionProgress = 0;
+
+            if (retractionDepth > 0)
+            {
+                retractionDepth--;
+            }
+
+            if (retractionDepth <= 0)
+            {
+                retractionDepth = 0;
+                retracting = false;
+                finished = true;
+            }
+        }
+    }
+
     public boolean isOutputBlocked()
     {
         return outputBlocked;
@@ -348,6 +465,31 @@ public class MinerLogic
     public BlockPos getCurrentPos()
     {
         return currentPos;
+    }
+
+    public int getLastClearedY()
+    {
+        return lastClearedY;
+    }
+
+    public void resetPipeBlocked()
+    {
+        pipeBlocked = false;
+    }
+
+    public boolean isPipeBlocked()
+    {
+        return pipeBlocked;
+    }
+
+    public boolean isRetracting()
+    {
+        return retracting;
+    }
+
+    public int getRetractionDepth()
+    {
+        return retractionDepth;
     }
 
     public CompoundTag save()
@@ -364,6 +506,10 @@ public class MinerLogic
 
         tag.putInt("Progress", progress);
         tag.putBoolean("Finished", finished);
+        tag.putBoolean("PipeBlocked", pipeBlocked);
+        tag.putInt("LastClearedY", lastClearedY);
+        tag.putBoolean("Retracting", retracting);
+        tag.putInt("RetractionDepth", retractionDepth);
 
         return tag;
     }
@@ -380,5 +526,9 @@ public class MinerLogic
 
         progress = tag.getInt("Progress");
         finished = tag.getBoolean("Finished");
+        pipeBlocked = tag.getBoolean("PipeBlocked");
+        lastClearedY = tag.contains("LastClearedY") ? tag.getInt("LastClearedY") : Integer.MAX_VALUE;
+        retracting = tag.getBoolean("Retracting");
+        retractionDepth = tag.getInt("RetractionDepth");
     }
 }
