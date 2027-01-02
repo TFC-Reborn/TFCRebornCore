@@ -1,5 +1,7 @@
 package com.tfcreborn.common.block.machine;
 
+import static com.tfcreborn.common.TFCRebornTags.Items.ORE_DRILLS;
+
 import com.tfcreborn.common.TFCRebornTags;
 import com.tfcreborn.common.registry.TFCRebornBlockEntities;
 import javax.annotation.Nullable;
@@ -70,6 +72,27 @@ public class MinerBlockEntity extends BlockEntity
         }
     };
 
+    private final ItemStackHandler drillInventory = new ItemStackHandler(1)
+    {
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack)
+        {
+            return stack.is(TFCRebornTags.Items.ORE_DRILLS);
+        }
+
+        @Override
+        public int getSlotLimit(int slot)
+        {
+            return 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot)
+        {
+            MinerBlockEntity.this.setChanged();
+        }
+    };
+
     private final IItemHandler extractionHandler = new IItemHandler()
     {
         @Override
@@ -121,7 +144,7 @@ public class MinerBlockEntity extends BlockEntity
 
         MinerBlock block = (MinerBlock) state.getBlock();
 
-        this.minerLogic = new MinerLogic(block.getRadius(), block.getSpeed(), block.getMiningTool(), itemBuffer);
+        this.minerLogic = new MinerLogic(block.getRadius(), block.getSpeed(), block.getMiningTool(), itemBuffer, drillInventory);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MinerBlockEntity blockEntity)
@@ -172,6 +195,12 @@ public class MinerBlockEntity extends BlockEntity
         }
 
         if (blockEntity.minerLogic.isFinished() || blockEntity.minerLogic.isPipeBlocked())
+        {
+            blockEntity.updateLitState(serverLevel, pos, false);
+            return;
+        }
+
+        if (!blockEntity.hasDrill())
         {
             blockEntity.updateLitState(serverLevel, pos, false);
             return;
@@ -344,6 +373,18 @@ public class MinerBlockEntity extends BlockEntity
         return itemBuffer;
     }
 
+    public ItemStackHandler getDrillInventory()
+    {
+        return drillInventory;
+    }
+
+    public boolean hasDrill()
+    {
+        ItemStack drill = drillInventory.getStackInSlot(0);
+
+        return !drill.isEmpty() && drill.is(ORE_DRILLS) && drill.isDamageableItem();
+    }
+
     public void toggleSound()
     {
         soundEnabled = !soundEnabled;
@@ -436,6 +477,7 @@ public class MinerBlockEntity extends BlockEntity
         tag.put("Energy", energyStorage.serializeNBT());
         tag.put("Steam", steamTank.writeToNBT(new CompoundTag()));
         tag.put("Inventory", itemBuffer.serializeNBT());
+        tag.put("DrillInventory", drillInventory.serializeNBT());
         tag.putBoolean("AutoOutput", autoOutput);
         tag.putBoolean("SoundEnabled", soundEnabled);
     }
@@ -460,6 +502,10 @@ public class MinerBlockEntity extends BlockEntity
         if (tag.contains("Inventory"))
         {
             itemBuffer.deserializeNBT(tag.getCompound("Inventory"));
+        }
+        if (tag.contains("DrillInventory"))
+        {
+            drillInventory.deserializeNBT(tag.getCompound("DrillInventory"));
         }
         if (tag.contains("AutoOutput"))
         {

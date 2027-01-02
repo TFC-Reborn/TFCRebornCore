@@ -1,6 +1,7 @@
 package com.tfcreborn.common.block.machine;
 
 import java.util.List;
+import net.dries007.tfc.common.capabilities.forge.ForgingBonus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -34,13 +35,15 @@ public class MinerLogic
     private int retractionProgress;
     private int lastClearedY = Integer.MAX_VALUE;
     private final ItemStackHandler itemBuffer;
+    private final ItemStackHandler drillInventory;
 
-    public MinerLogic(int radius, int speed, ItemStack miningTool, ItemStackHandler itemBuffer)
+    public MinerLogic(int radius, int speed, ItemStack miningTool, ItemStackHandler itemBuffer, ItemStackHandler drillInventory)
     {
         this.radius = radius;
         this.speed = speed;
         this.miningTool = miningTool.copy();
         this.itemBuffer = itemBuffer;
+        this.drillInventory = drillInventory;
     }
 
     public void tick(ServerLevel level, BlockPos machinePos)
@@ -205,6 +208,33 @@ public class MinerLogic
         return true;
     }
 
+    private void damageDrill(ServerLevel level)
+    {
+        ItemStack drill = drillInventory.getStackInSlot(0);
+
+        if (drill.isEmpty() || !drill.isDamageableItem())
+        {
+            return;
+        }
+
+        ItemStack damagedDrill = drill.copy();
+
+        // Apply TFC's forging bonus durability protection.
+        if (ForgingBonus.applyLikeUnbreaking(damagedDrill, level.random))
+        {
+            return;
+        }
+
+        // Apply normal durability damage, including Unbreaking.
+        if (damagedDrill.hurt(1, level.random, null))
+        {
+            drillInventory.setStackInSlot(0, ItemStack.EMPTY);
+        } else
+        {
+            drillInventory.setStackInSlot(0, damagedDrill);
+        }
+    }
+
     private boolean mineBlock(ServerLevel level, BlockPos machinePos, BlockPos pos, BlockState state)
     {
         LootParams.Builder builder = new LootParams.Builder(level).withParameter(LootContextParams.BLOCK_STATE, state)
@@ -234,6 +264,9 @@ public class MinerLogic
 
         // The simulated insertion succeeded, so commit the resulting inventory.
         itemBuffer.deserializeNBT(simulatedBuffer.serializeNBT());
+
+        // Consume one durability point after successfully mining a block.
+        damageDrill(level);
 
         return true;
     }

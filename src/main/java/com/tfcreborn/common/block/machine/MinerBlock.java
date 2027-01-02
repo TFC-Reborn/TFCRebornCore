@@ -1,5 +1,6 @@
 package com.tfcreborn.common.block.machine;
 
+import com.tfcreborn.common.TFCRebornTags;
 import com.tfcreborn.common.registry.TFCRebornBlockEntities;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -71,24 +72,78 @@ public class MinerBlock extends BaseEntityBlock
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        if (!player.getItemInHand(hand).is(Items.STICK))
+        if (hand != InteractionHand.MAIN_HAND)
         {
             return InteractionResult.PASS;
         }
 
-        if (!level.isClientSide)
-        {
-            if (level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
-            {
-                miner.toggleAutoOutput();
+        ItemStack heldItem = player.getItemInHand(hand);
 
-                player.displayClientMessage(
-                        Component.translatable(miner.isAutoOutput() ? "message.tfcreborn.auto_output_enabled" : "message.tfcreborn.auto_output_disabled"),
-                        false);
+        // Existing stick interaction.
+        if (heldItem.is(Items.STICK))
+        {
+            if (!level.isClientSide)
+            {
+                if (level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
+                {
+                    miner.toggleAutoOutput();
+
+                    player.displayClientMessage(
+                            Component.translatable(miner.isAutoOutput() ? "message.tfcreborn.auto_output_enabled" : "message.tfcreborn.auto_output_disabled"),
+                            false);
+                }
             }
+
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        // Ignore items that are neither drills nor an empty hand.
+        if (!heldItem.isEmpty() && !heldItem.is(TFCRebornTags.Items.ORE_DRILLS))
+        {
+            return InteractionResult.PASS;
+        }
+
+        if (!(level.getBlockEntity(pos) instanceof MinerBlockEntity miner))
+        {
+            return InteractionResult.PASS;
+        }
+
+        ItemStackHandler drillInventory = miner.getDrillInventory();
+
+        // Insert or swap a drill.
+        if (heldItem.is(TFCRebornTags.Items.ORE_DRILLS))
+        {
+            if (!heldItem.isDamageableItem())
+            {
+                return InteractionResult.PASS;
+            }
+
+            if (!level.isClientSide)
+            {
+                ItemStack oldDrill = drillInventory.getStackInSlot(0).copy();
+
+                // Install one drill, preserving its durability.
+                drillInventory.setStackInSlot(0, heldItem.copyWithCount(1));
+
+                if (!player.getAbilities().instabuild)
+                {
+                    heldItem.shrink(1);
+                }
+
+                // Return the previous drill when swapping.
+                if (!oldDrill.isEmpty())
+                {
+                    if (!player.getInventory().add(oldDrill))
+                    {
+                        player.drop(oldDrill, false);
+                    }
+                }
+            }
+
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        return InteractionResult.PASS;
     }
 
     @Override
@@ -100,6 +155,7 @@ public class MinerBlock extends BaseEntityBlock
             {
                 if (level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
                 {
+                    // Drop stored ores.
                     ItemStackHandler buffer = miner.getItemBuffer();
 
                     for (int slot = 0; slot < buffer.getSlots(); slot++)
@@ -111,6 +167,17 @@ public class MinerBlock extends BaseEntityBlock
                             Block.popResource(level, pos, stack.copy());
                             buffer.setStackInSlot(slot, ItemStack.EMPTY);
                         }
+                    }
+
+                    // Drop the installed ore drill.
+                    ItemStackHandler drillInventory = miner.getDrillInventory();
+
+                    ItemStack drill = drillInventory.getStackInSlot(0);
+
+                    if (!drill.isEmpty())
+                    {
+                        Block.popResource(level, pos, drill.copy());
+                        drillInventory.setStackInSlot(0, ItemStack.EMPTY);
                     }
                 }
             }
