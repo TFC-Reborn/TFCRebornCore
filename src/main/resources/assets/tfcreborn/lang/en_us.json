@@ -8,5 +8,16 @@
   "message.tfcreborn.auto_output_disabled": "Auto-output disabled",
 
   "message.tfcreborn.sound_enabled": "Miner sound enabled",
-  "message.tfcreborn.sound_disabled": "Miner sound disabled"
+  "message.tfcreborn.sound_disabled": "Miner sound disabled",
+
+  "config.jade.plugin_tfcreborn.miner_status": "Ore Miner Stats",
+  "jade.tfcreborn.drill_missing": "Drill: Missing",
+  "jade.tfcreborn.drill_installed": "Drill: Installed",
+  "jade.tfcreborn.drill_active": "Miner: Active",
+  "jade.tfcreborn.drill_disabled": "Miner: Inactive",
+  "jade.tfcreborn.mining_level": "Mining at: Y=%s",
+  "jade.tfcreborn.mining_finished": "Mining: Finished!",
+  "jade.tfcreborn.pipe_blocked": "Mining Pipe: Blocked!",
+  "jade.tfcreborn.output_blocked": "Output Inventory: Full!",
+  "jade.tfcreborn.retracting": "Retracting Mining Pipe..."
 }

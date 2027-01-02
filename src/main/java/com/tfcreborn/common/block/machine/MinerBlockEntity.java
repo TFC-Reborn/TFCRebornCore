@@ -468,6 +468,33 @@ public class MinerBlockEntity extends BlockEntity
         }
     }
 
+    public boolean isMiningFinished()
+    {
+        return minerLogic.isFinished();
+    }
+
+    public boolean isMiningRetracting()
+    {
+        return minerLogic.isRetracting();
+    }
+
+    public boolean isMiningPipeBlocked()
+    {
+        return minerLogic.isPipeBlocked();
+    }
+
+    public boolean isOutputBlocked()
+    {
+        return minerLogic.isOutputBlocked();
+    }
+
+    public int getMiningYLevel()
+    {
+        BlockPos currentPos = minerLogic.getCurrentPos();
+
+        return currentPos != null ? currentPos.getY() : getBlockPos().getY() - 1;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag)
     {
