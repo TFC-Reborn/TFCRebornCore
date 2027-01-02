@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "tfcreborn:steam_ore_miner",
+    "tfcreborn:electric_ore_miner",
+    "tfcreborn:advanced_electric_ore_miner",
+    "tfcreborn:elite_electric_ore_miner"
+  ]
+}

@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class MinerBlock extends BaseEntityBlock
@@ -87,6 +89,34 @@ public class MinerBlock extends BaseEntityBlock
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    {
+        if (!state.is(newState.getBlock()))
+        {
+            if (!level.isClientSide)
+            {
+                if (level.getBlockEntity(pos) instanceof MinerBlockEntity miner)
+                {
+                    ItemStackHandler buffer = miner.getItemBuffer();
+
+                    for (int slot = 0; slot < buffer.getSlots(); slot++)
+                    {
+                        ItemStack stack = buffer.getStackInSlot(slot);
+
+                        if (!stack.isEmpty())
+                        {
+                            Block.popResource(level, pos, stack.copy());
+                            buffer.setStackInSlot(slot, ItemStack.EMPTY);
+                        }
+                    }
+                }
+            }
+        }
+
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Nullable

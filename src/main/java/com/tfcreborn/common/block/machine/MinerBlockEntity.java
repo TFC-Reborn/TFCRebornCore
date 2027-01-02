@@ -339,14 +339,9 @@ public class MinerBlockEntity extends BlockEntity
         return Math.max(0, getBlockPos().getY() - lastClearedY);
     }
 
-    public boolean isRetracting()
+    public ItemStackHandler getItemBuffer()
     {
-        return minerLogic.isRetracting();
-    }
-
-    public int getRetractionDepth()
-    {
-        return minerLogic.getRetractionDepth();
+        return itemBuffer;
     }
 
     public void toggleSound()
