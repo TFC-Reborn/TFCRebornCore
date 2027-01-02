@@ -10,7 +10,13 @@
   "message.tfcreborn.sound_enabled": "Miner sound enabled",
   "message.tfcreborn.sound_disabled": "Miner sound disabled",
 
+  "tooltip.tfcreborn.miner_speed": "Mining Speed: %s Seconds",
+  "tooltip.tfcreborn.miner_range": "Mining Range: %s × %s",
+  "tooltip.tfcreborn.miner_steam_consumption": "Steam Consumption: %s mB/t",
+  "tooltip.tfcreborn.miner_energy_consumption": "Energy Consumption: %s FE/t",
+
   "config.jade.plugin_tfcreborn.miner_status": "Ore Miner Stats",
+
   "jade.tfcreborn.drill_missing": "Drill: Missing",
   "jade.tfcreborn.drill_installed": "Drill: Installed",
   "jade.tfcreborn.drill_active": "Miner: Active",
