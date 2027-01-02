@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "particle": "tfc:block/metal/block/wrought_iron",
+    "0": "tfc:block/metal/block/wrought_iron"
+  },
+  "elements": [
+    {
+      "from": [6, 0, 6],
+      "to": [10, 16, 10],
+      "faces": {
+        "north": { "texture": "#0", "uv": [6, 0, 10, 16] },
+        "south": { "texture": "#0", "uv": [6, 0, 10, 16] },
+        "east":  { "texture": "#0", "uv": [6, 0, 10, 16] },
+        "west":  { "texture": "#0", "uv": [6, 0, 10, 16] },
+        "up":    { "texture": "#0", "uv": [6, 6, 10, 10] },
+        "down":  { "texture": "#0", "uv": [6, 6, 10, 10] }
+      }
+    }
+  ]
+}

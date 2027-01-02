@@ -27,6 +27,9 @@ public class TFCRebornClient
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event)
     {
-        event.register(new ResourceLocation(TFCRebornCore.MOD_ID, "block/mining_pipe"));
+        event.register(new ResourceLocation(TFCRebornCore.MOD_ID, "block/steam_mining_pipe"));
+        event.register(new ResourceLocation(TFCRebornCore.MOD_ID, "block/electric_mining_pipe"));
+        event.register(new ResourceLocation(TFCRebornCore.MOD_ID, "block/advanced_mining_pipe"));
+        event.register(new ResourceLocation(TFCRebornCore.MOD_ID, "block/elite_mining_pipe"));
     }
 }

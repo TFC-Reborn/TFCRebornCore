@@ -1,7 +1,7 @@
 {
   "textures": {
-    "particle": "tfcreborn:block/mining_pipe",
-    "0": "tfcreborn:block/mining_pipe"
+    "particle": "tfc:block/metal/block/steel",
+    "0": "tfc:block/metal/block/steel"
   },
   "elements": [
     {

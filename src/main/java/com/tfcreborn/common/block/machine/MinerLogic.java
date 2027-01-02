@@ -156,7 +156,7 @@ public class MinerLogic
 
         BlockState state = level.getBlockState(pipePos);
 
-        if (state.isAir())
+        if (state.isAir() || !state.getFluidState().isEmpty())
         {
             pipeProgress = 0;
             return true;

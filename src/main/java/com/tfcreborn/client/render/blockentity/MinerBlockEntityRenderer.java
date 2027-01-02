@@ -3,6 +3,7 @@ package com.tfcreborn.client.render.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tfcreborn.TFCRebornCore;
 import com.tfcreborn.common.block.machine.MinerBlockEntity;
+import com.tfcreborn.common.registry.TFCRebornBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -12,12 +13,15 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.data.ModelData;
 
 public class MinerBlockEntityRenderer implements BlockEntityRenderer<MinerBlockEntity>
 {
-
-    private static final ResourceLocation PIPE_MODEL = new ResourceLocation(TFCRebornCore.MOD_ID, "block/mining_pipe");
+    private static final ResourceLocation STEAM_PIPE_MODEL = new ResourceLocation(TFCRebornCore.MOD_ID, "block/steam_mining_pipe");
+    private static final ResourceLocation ELECTRIC_PIPE_MODEL = new ResourceLocation(TFCRebornCore.MOD_ID, "block/electric_mining_pipe");
+    private static final ResourceLocation ADVANCED_PIPE_MODEL = new ResourceLocation(TFCRebornCore.MOD_ID, "block/advanced_mining_pipe");
+    private static final ResourceLocation ELITE_PIPE_MODEL = new ResourceLocation(TFCRebornCore.MOD_ID, "block/elite_mining_pipe");
 
     public MinerBlockEntityRenderer(BlockEntityRendererProvider.Context context)
     {
@@ -31,7 +35,28 @@ public class MinerBlockEntityRenderer implements BlockEntityRenderer<MinerBlockE
             return;
         }
 
-        BakedModel model = Minecraft.getInstance().getModelManager().getModel(PIPE_MODEL);
+        Block block = blockEntity.getBlockState().getBlock();
+
+        ResourceLocation pipeModel;
+
+        if (block == TFCRebornBlocks.STEAM_ORE_MINER.get())
+        {
+            pipeModel = STEAM_PIPE_MODEL;
+        } else if (block == TFCRebornBlocks.ELECTRIC_ORE_MINER.get())
+        {
+            pipeModel = ELECTRIC_PIPE_MODEL;
+        } else if (block == TFCRebornBlocks.ADVANCED_ELECTRIC_ORE_MINER.get())
+        {
+            pipeModel = ADVANCED_PIPE_MODEL;
+        } else if (block == TFCRebornBlocks.ELITE_ELECTRIC_ORE_MINER.get())
+        {
+            pipeModel = ELITE_PIPE_MODEL;
+        } else
+        {
+            return;
+        }
+
+        BakedModel model = Minecraft.getInstance().getModelManager().getModel(pipeModel);
 
         int pipeLength = blockEntity.getMiningDepth();
 
